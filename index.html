@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>İkili Tavla — Arkadaşla 2 Kişilik Tavla</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">🎲</span>
+        <div>
+          <h1>İkili Tavla</h1>
+          <span id="modeBadge" class="mode-badge">Bağlanıyor...</span>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button id="btnDirection" class="btn btn-subtle" type="button" title="Toplama yönünü değiştir">
+          Toplama: Sağa →
+        </button>
+        <button id="btnSound" class="btn btn-subtle" type="button" title="Sesi aç/kapat">
+          🔊 Ses
+        </button>
+        <button id="btnCopyLink" class="btn btn-subtle" type="button" title="Oyun linkini kopyala">
+          🔗 Link Kopyala
+        </button>
+        <button id="btnNewGame" class="btn btn-subtle" type="button">
+          ↻ Yeni El
+        </button>
+        <button id="btnLeave" class="btn btn-danger-outline hidden" type="button">
+          Masadan Kalk
+        </button>
+      </div>
+    </header>
+
+    <!-- Local / Info Notice Banner -->
+    <div id="infoBanner" class="info-banner hidden">
+      <span id="infoBannerText"></span>
+      <div class="info-banner-actions">
+        <button id="btnTestMars" class="btn btn-mini btn-mini-mars hidden" type="button" title="Mars ekranını (M A R S → TEBRİKLER / EZİK!!!) hemen önizle">
+          🔥 Mars Test Et
+        </button>
+        <button id="btnLocalPerspective" class="btn btn-mini hidden" type="button">
+          Bakış: Beyaz
+        </button>
+      </div>
+    </div>
+
+    <!-- Players & Score HUD -->
+    <section class="hud">
+      <div id="cardTop" class="player-card">
+        <div class="checker-swatch" id="swatchTop"></div>
+        <div class="player-meta">
+          <div class="player-name-row">
+            <span id="nameTop" class="player-name">Rakip</span>
+            <span id="statusDotTop" class="status-dot"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="turn-center">
+        <div class="turn-banner-row">
+          <div id="turnBanner" class="turn-banner">Hazırlanıyor...</div>
+          <div id="turnTimer" class="turn-timer hidden" title="Kalan süre (30 sn sonunda otomatik onaylanır)">⏱ 30s</div>
+        </div>
+        <div id="toastMsg" class="toast-msg"></div>
+      </div>
+
+      <div id="cardBottom" class="player-card">
+        <div class="checker-swatch" id="swatchBottom"></div>
+        <div class="player-meta">
+          <div class="player-name-row">
+            <span id="nameBottom" class="player-name">Sen</span>
+            <span id="statusDotBottom" class="status-dot"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Wooden Backgammon Board -->
+    <main class="board-stage">
+      <div id="boardFrame" class="board-frame dir-right">
+        <div class="board-inner">
+          <!-- Left Half (Outer Boards) -->
+          <div class="half-board" id="halfLeft">
+            <div class="row-points row-top" id="quadTopLeft"></div>
+            <div class="row-points row-bottom" id="quadBottomLeft"></div>
+          </div>
+
+          <!-- Center Bar (Kırılanlar) -->
+          <div class="bar-column" id="barColumn">
+            <div class="bar-label">BAR</div>
+            <div class="bar-slot bar-top" id="barTop" title="Üst oyuncunun kırık pulları"></div>
+            <div class="bar-hinge"></div>
+            <div class="bar-slot bar-bottom" id="barBottom" title="Senin kırık pulların"></div>
+          </div>
+
+          <!-- Right Half (Home Boards when bearing off to the right) -->
+          <div class="half-board" id="halfRight">
+            <div class="row-points row-top" id="quadTopRight"></div>
+            <div class="row-points row-bottom" id="quadBottomRight"></div>
+          </div>
+        </div>
+
+        <!-- Bear-Off Tray (Defaults to RIGHT side: Sağa Doğru Toplama) -->
+        <aside class="tray-column" id="trayColumn">
+          <div class="tray-slot tray-top" id="trayTop">
+            <div class="tray-header">
+              <span class="tray-title">RAKİP</span>
+              <span id="trayTopCount" class="tray-count">0</span>
+            </div>
+            <div class="tray-stack" id="trayTopStack"></div>
+          </div>
+
+          <div class="tray-divider">
+            <span id="trayDirArrow" class="tray-arrow">SAĞA TOPLA →</span>
+          </div>
+
+          <div class="tray-slot tray-bottom" id="trayBottom" role="button" tabindex="0">
+            <div class="tray-stack" id="trayBottomStack"></div>
+            <div class="tray-header">
+              <span class="tray-title">TOPLAMA</span>
+              <span id="trayBottomCount" class="tray-count">0</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <!-- Dice & Controls -->
+    <section class="controls-bar">
+      <div class="dice-area" id="diceArea"></div>
+
+      <div class="action-buttons">
+        <button id="btnRoll" class="btn btn-primary" type="button">
+          🎲 Zar At
+        </button>
+        <button id="btnUndo" class="btn btn-secondary" type="button" disabled>
+          ↩ Geri Al
+        </button>
+        <button id="btnEndTurn" class="btn btn-confirm" type="button" disabled>
+          ✓ Sırayı Bitir
+        </button>
+      </div>
+
+      <div id="emoteBar" class="emote-bar hidden">
+        <button class="btn-emote" data-emote="🎲 Şanslı zar!" type="button">🎲 Şanslı zar</button>
+        <button class="btn-emote" data-emote="👏 Güzel hamle!" type="button">👏 Güzel hamle</button>
+        <button class="btn-emote" data-emote="😅 Eyvah!" type="button">😅 Eyvah</button>
+        <button class="btn-emote" data-emote="☕ Çay molası" type="button">☕ Çay molası</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Join Overlay (Online Mode) -->
+  <div id="joinModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h2>🎲 Tavla Masasına Otur</h2>
+      <p class="modal-sub">Bu masada aynı anda yalnızca <strong>2 kişi</strong> oynayabilir.</p>
+
+      <form id="joinForm" class="join-form">
+        <label class="field">
+          <span>Adın</span>
+          <input id="inputName" type="text" maxlength="20" placeholder="Örn: Oğuzhan" autocomplete="off" />
+        </label>
+
+        <label id="pinField" class="field hidden">
+          <span>Oda Şifresi (PIN)</span>
+          <input id="inputPin" type="password" maxlength="20" placeholder="Oda şifresini gir" autocomplete="off" />
+        </label>
+
+        <div id="joinError" class="form-error hidden"></div>
+
+        <button type="submit" class="btn btn-primary btn-full">Masaya Otur</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Room Full Overlay (3rd Player Blocked) -->
+  <div id="fullModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-emoji">🔒</div>
+      <h2>Masa Şu An Dolu (2/2)</h2>
+      <p id="fullModalDesc" class="modal-sub">
+        Şu anda masada iki oyuncu tavla oynuyor. Aynı anda en fazla iki kişi bağlanabilir.
+      </p>
+      <div id="fullPlayersList" class="full-players"></div>
+      <button id="btnRetryJoin" class="btn btn-primary btn-full" type="button">
+        Tekrar Kontrol Et
+      </button>
+    </div>
+  </div>
+
+  <!-- Winner Overlay -->
+  <div id="winnerModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div id="winnerEmoji" class="modal-emoji">🏆</div>
+      <h2 id="winnerTitle">Oyun Bitti!</h2>
+      <p id="winnerDesc" class="modal-sub"></p>
+      <div class="winner-actions">
+        <button id="btnRematch" class="btn btn-primary" type="button">Hemen Yeni El</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dramatic Mars Fullscreen Overlay -->
+  <div id="marsOverlay" class="mars-overlay hidden" role="dialog" aria-live="assertive">
+    <div id="marsBannerStage" class="mars-stage">
+      <div class="mars-word">M A R S</div>
+      <div id="marsBannerSub" class="mars-sub"></div>
+    </div>
+
+    <div id="marsResultStage" class="mars-stage hidden">
+      <div id="marsResultWord" class="mars-result-word">TEBRİKLER</div>
+      <p id="marsResultSub" class="mars-result-sub"></p>
+      <div id="marsLocalSwitch" class="mars-local-switch hidden">
+        <button id="btnMarsPreviewWin" class="btn btn-mini" type="button">Kazanan Ekranı (TEBRİKLER)</button>
+        <button id="btnMarsPreviewLose" class="btn btn-mini" type="button">Yenilen Ekranı (EZİK!!!)</button>
+      </div>
+      <div class="winner-actions mars-actions">
+        <button id="btnMarsRematch" class="btn btn-primary" type="button">Hemen Yeni El</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="game-engine.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
